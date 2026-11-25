@@ -22,6 +22,16 @@ import {
   INITIAL_OFFLINE_TASKS,
   INITIAL_OUTBOX_MESSAGES,
 } from "./data/cycloneScenarios";
+import {
+  addOfflineTask,
+  addOutboxMessage,
+  calculateSurgeForCyclone,
+  selectScenarioState,
+  toggleInfrastructureHardening,
+  toggleOfflineTask,
+  transmitAllQueuedMessages,
+  updateSurgeParams,
+} from "./utils/cycloneState";
 
 import { Navbar } from "./components/Navbar";
 import { GeospatialMap } from "./components/GeospatialMap";
@@ -120,17 +130,10 @@ export default function App() {
 
   // Handle Scenario Switching
   const handleSelectScenario = (id: string) => {
-    const found = CYCLONE_SCENARIOS.find((c) => c.id === id);
-    if (found) {
-      setActiveCyclone(found);
-      const baseSurge = found.category.includes("Super") ? 5.8 : found.category.includes("Extremely") ? 4.3 : 2.9;
-      const totalWater = parseFloat((baseSurge + surgeMetrics.astronomicalTideMeters).toFixed(1));
-      setSurgeMetrics((prev) => ({
-        ...prev,
-        peakSurgeMeters: baseSurge,
-        totalWaterLevelMeters: totalWater,
-        inlandPenetrationKm: parseFloat((totalWater * 1.7).toFixed(1)),
-      }));
+    const next = selectScenarioState(id, CYCLONE_SCENARIOS, activeCyclone, surgeMetrics);
+    if (next.activeCyclone !== activeCyclone) {
+      setActiveCyclone(next.activeCyclone);
+      setSurgeMetrics(next.surgeMetrics);
     }
   };
 
@@ -139,36 +142,19 @@ export default function App() {
   };
 
   const handleToggleHardening = (id: string) => {
-    setInfrastructure((prev) =>
-      prev.map((item) => (item.id === id ? { ...item, isHardened: !item.isHardened } : item))
-    );
+    setInfrastructure((prev) => toggleInfrastructureHardening(prev, id));
   };
 
   const handleUpdateSurgeParams = (updated: Partial<SurgeMetrics>) => {
-    setSurgeMetrics((prev) => ({ ...prev, ...updated }));
+    setSurgeMetrics((prev) => updateSurgeParams(prev, updated));
   };
 
   const handleToggleTask = (id: string) => {
-    setOfflineTasks((prev) =>
-      prev.map((t) =>
-        t.id === id
-          ? {
-              ...t,
-              completed: !t.completed,
-              completedAt: !t.completed ? new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : undefined,
-            }
-          : t
-      )
-    );
+    setOfflineTasks((prev) => toggleOfflineTask(prev, id));
   };
 
   const handleAddTask = (newTask: Omit<OfflineActionTask, "id" | "completed">) => {
-    const created: OfflineActionTask = {
-      ...newTask,
-      id: `task-${Date.now()}`,
-      completed: false,
-    };
-    setOfflineTasks((prev) => [created, ...prev]);
+    setOfflineTasks((prev) => addOfflineTask(prev, newTask));
   };
 
   const handleAddOutboxMessage = (msg: {
@@ -177,19 +163,11 @@ export default function App() {
     content: string;
     priority: "FLASH" | "IMMEDIATE" | "PRIORITY";
   }) => {
-    const newMsg: OutboxRadioMessage = {
-      id: `radio-${Date.now()}`,
-      timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
-      status: "QUEUED_OFFLINE",
-      ...msg,
-    };
-    setOutboxMessages((prev) => [newMsg, ...prev]);
+    setOutboxMessages((prev) => addOutboxMessage(prev, msg));
   };
 
   const handleTransmitAllQueued = () => {
-    setOutboxMessages((prev) =>
-      prev.map((m) => (m.status === "QUEUED_OFFLINE" ? { ...m, status: "TRANSMITTED" } : m))
-    );
+    setOutboxMessages((prev) => transmitAllQueuedMessages(prev));
   };
 
   const handleTriggerGeminiAnalysis = async () => {
@@ -975,14 +953,7 @@ export default function App() {
         onClose={() => setIsCustomScenarioOpen(false)}
         onApplyCustomScenario={(custom) => {
           setActiveCyclone(custom);
-          const baseSurge = custom.category.includes("Super") ? 5.8 : custom.category.includes("Extremely") ? 4.3 : 2.9;
-          const totalWater = parseFloat((baseSurge + surgeMetrics.astronomicalTideMeters).toFixed(1));
-          setSurgeMetrics((prev) => ({
-            ...prev,
-            peakSurgeMeters: baseSurge,
-            totalWaterLevelMeters: totalWater,
-            inlandPenetrationKm: parseFloat((totalWater * 1.7).toFixed(1)),
-          }));
+          setSurgeMetrics((prev) => calculateSurgeForCyclone(custom, prev));
         }}
         baseCyclone={activeCyclone}
       />
