@@ -26,6 +26,7 @@ import {
 import { Navbar } from "./components/Navbar";
 import { GeospatialMap } from "./components/GeospatialMap";
 import { CycloneThreeVisualizer } from "./components/CycloneThreeVisualizer";
+import { ForecastBustDetectionPanel } from "./components/ForecastBustDetectionPanel";
 import { SurgeModelPanel } from "./components/SurgeModelPanel";
 import { RainfallRunoffPanel } from "./components/RainfallRunoffPanel";
 import { InfrastructurePanel } from "./components/InfrastructurePanel";
@@ -34,6 +35,7 @@ import { ParametricInsurancePanel } from "./components/ParametricInsurancePanel"
 import { OfflineCoordinationPanel } from "./components/OfflineCoordinationPanel";
 import { DisasterChatModal } from "./components/DisasterChatModal";
 import { CustomScenarioModal } from "./components/CustomScenarioModal";
+import { PresentationScriptModal } from "./components/PresentationScriptModal";
 import { motion, AnimatePresence } from "motion/react";
 
 import WavesRounded from "@mui/icons-material/WavesRounded";
@@ -97,6 +99,7 @@ export default function App() {
   const [showAnalysisModal, setShowAnalysisModal] = useState(false);
   const [showTosModal, setShowTosModal] = useState(false);
   const [showPrivacyModal, setShowPrivacyModal] = useState(false);
+  const [showVideoScriptModal, setShowVideoScriptModal] = useState(false);
 
   // Save to localStorage
   useEffect(() => {
@@ -297,6 +300,7 @@ export default function App() {
         isAnalyzing={isAnalyzing}
         onOpenAiAssistant={() => setIsChatOpen(true)}
         onOpenCustomModal={() => setIsCustomScenarioOpen(true)}
+        onOpenVideoScriptModal={() => setShowVideoScriptModal(true)}
         onExportIAP={handleExportIAP}
         queuedRadioCount={outboxMessages.filter((m) => m.status === "QUEUED_OFFLINE").length}
       />
@@ -534,6 +538,37 @@ export default function App() {
                     </p>
                   </motion.div>
                 </div>
+
+                {/* 🏛️ MoES / NCMRWF AI Forecast Bust Detection Feature Spotlight */}
+                <motion.div
+                  whileHover={{ scale: 1.005 }}
+                  onClick={() => setActiveTab("bust-detection")}
+                  className="mt-3 p-4 rounded-2xl bg-gradient-to-r from-slate-900 via-indigo-950 to-blue-900 text-white border border-indigo-400/40 shadow-sm cursor-pointer flex flex-col sm:flex-row sm:items-center justify-between gap-3 group"
+                >
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-500 to-sky-400 flex items-center justify-center text-xl shadow-md shrink-0">
+                      🧠
+                    </div>
+                    <div>
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <span className="bg-indigo-500 text-white text-[9px] font-black px-2 py-0.5 rounded-full uppercase tracking-wider">
+                          MoES · NCMRWF Innovation
+                        </span>
+                        <span className="font-black text-xs sm:text-sm text-white">
+                          AI-Based Forecast Bust Detection Engine (Day 1 - Day 10)
+                        </span>
+                      </div>
+                      <p className="text-[11px] text-slate-300 mt-0.5">
+                        Detect regions & lead times where medium-range NWP models (NCUM, ECMWF, GFS) suffer large forecast errors during cyclones, depressions, and cloudbursts.
+                      </p>
+                    </div>
+                  </div>
+
+                  <button className="px-3.5 py-1.5 rounded-xl bg-white text-indigo-950 text-xs font-black group-hover:bg-sky-50 transition-colors shadow-xs shrink-0 self-start sm:self-auto flex items-center gap-1">
+                    <span>Open AI Bust Lab</span>
+                    <ArrowForwardRounded fontSize="inherit" />
+                  </button>
+                </motion.div>
               </div>
             </motion.div>
           )}
@@ -552,6 +587,19 @@ export default function App() {
                 surgeMetrics={surgeMetrics}
                 onSwitchTo2DMap={() => setActiveTab("geospatial")}
               />
+            </motion.div>
+          )}
+
+          {/* 🧠 AI-Based Forecast Bust Detection Engine (Ministry of Earth Sciences / NCMRWF) */}
+          {activeTab === "bust-detection" && (
+            <motion.div
+              key="bust-detection"
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.25 }}
+            >
+              <ForecastBustDetectionPanel onNavigateTab={(tab) => setActiveTab(tab as DashboardTab)} />
             </motion.div>
           )}
 
@@ -937,6 +985,13 @@ export default function App() {
           }));
         }}
         baseCyclone={activeCyclone}
+      />
+
+      {/* Presentation Video Script & Pitch Prompter Modal */}
+      <PresentationScriptModal
+        isOpen={showVideoScriptModal}
+        onClose={() => setShowVideoScriptModal(false)}
+        onNavigateTab={(tab) => setActiveTab(tab as DashboardTab)}
       />
     </div>
   );

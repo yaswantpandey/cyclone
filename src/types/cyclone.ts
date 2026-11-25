@@ -182,12 +182,68 @@ export interface OutboxRadioMessage {
 export type DashboardTab =
   | "geospatial"
   | "3d-vortex"
+  | "bust-detection"
   | "surge"
   | "rainfall"
   | "infrastructure"
   | "parametric"
   | "advisories"
   | "offline-coordination";
+
+// NCMRWF / MoES Forecast Bust Detection System Types
+export type BustScenarioType =
+  | "cyclone_rapid_intensification"
+  | "monsoon_depression"
+  | "heavy_rainfall_cloudburst"
+  | "western_disturbance"
+  | "heat_wave_spike"
+  | "break_active_monsoon";
+
+export interface RegionConfidenceRecord {
+  regionId: string;
+  regionName: string;
+  stateFocus: string;
+  confidenceScore: number; // 0 - 100%
+  bustProbabilityPercent: number; // 0 - 100%
+  status: "HIGH CONFIDENCE" | "MODERATE UNCERTAINTY" | "CRITICAL BUST RISK";
+  primaryParameter: string; // e.g. "Precipitation Accumulation", "Max 2m Temp", "Wind Field / Vorticity"
+  modelDisagreementStdDev: number; // in relevant units or sigma
+  historicalErrorAnalogue: string;
+  keyErrorDrivers: string[];
+  coordinates: [number, number]; // [lat, lng]
+}
+
+export interface DayLeadConfidence {
+  leadDay: number; // 1 to 10
+  leadHours: number; // 24 to 240
+  overallConfidencePercent: number;
+  overallBustProbabilityPercent: number;
+  dominantErrorRisk: string;
+  regions: RegionConfidenceRecord[];
+  nwpEnsembleSpread: {
+    ncum: string; // NCMRWF Unified Model
+    ecmwf: string;
+    gfs: string;
+    ensembleVariance: "Low" | "Moderate" | "High" | "Extreme Spread";
+  };
+  explainableMeteorology: {
+    synopticReason: string;
+    physicalDynamics: string;
+    parameterizationIssue: string;
+    operationalAdvisory: string;
+  };
+}
+
+export interface ForecastBustScenarioData {
+  id: BustScenarioType;
+  title: string;
+  category: string;
+  description: string;
+  synopticPhenomenon: string;
+  criticalLeadThresholdDay: number;
+  highRiskRegions: string[];
+  leadDays: DayLeadConfidence[];
+}
 
 export interface GeminiRiskAnalysis {
   executiveSummary: string;

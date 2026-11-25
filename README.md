@@ -8,9 +8,12 @@
 [![Google Gemini](https://img.shields.io/badge/Google_Gemini-3.8_Flash-4285f4.svg?logo=google&logoColor=white)](https://ai.google.dev/)
 [![Leaflet](https://img.shields.io/badge/Leaflet-1.9-199900.svg?logo=leaflet&logoColor=white)](https://leafletjs.com/)
 
-**CycloneWatch** is a colorful, interactive storm safety and weather exploration platform. It transforms complex meteorology, hydrodynamic storm surge modeling, satellite inundation data, and anticipatory disaster management into an engaging, kid- and family-friendly experience.
+**CycloneWatch** is a colorful, interactive storm safety and weather exploration platform. It transforms complex meteorology, hydrodynamic storm surge modeling, satellite inundation data, live Central Water Commission (CWC) river flood telemetry, and anticipatory disaster management into an engaging, kid- and family-friendly experience.
 
-Powered by **Three.js** 3D visualization, **Leaflet** geospatial maps, **Google Gemini 3.8 Flash**, and **Google Material UI**, CycloneWatch empowers neighborhoods, families, volunteers, and emergency crews to anticipate storm impacts before landfall occurs.
+Powered by **Three.js** 3D visualization, **Leaflet** and **OpenStreetMap (OSM)** geospatial maps, **Google Gemini 3.8 Flash**, and **Google Material UI**, CycloneWatch empowers neighborhoods, families, volunteers, and emergency crews to anticipate compound storm and river flood impacts before landfall occurs.
+
+> 📢 **Ready-to-Record Presentation Video Script & Pitch Prompter**:  
+> CycloneWatch includes a comprehensive 4-minute presentation video script with turn-by-turn screen recording directions, visual cues, and dual **English & Hindi/Hinglish** voiceover narrations. Read the complete guide in [`PROJECT_DESCRIPTION_AND_VIDEO_SCRIPT.md`](./PROJECT_DESCRIPTION_AND_VIDEO_SCRIPT.md) or open the interactive pitch prompter directly in the app's top bar!
 
 ---
 
@@ -37,14 +40,44 @@ Powered by **Three.js** 3D visualization, **Leaflet** geospatial maps, **Google 
 - **Critical Lifeline Pins**: Interactive markers for community hospitals, safe evacuation shelters, electrical substations, and clear evacuation arteries.
 - **Interactive Timeline Scrubber**: Step through forecast hours (-24h past to +48h post-landfall) to observe wind field and surge progressions.
 
-### 3. 🌊 Storm Surge & Wave Hydrodynamics
+### 3. 🧠 AI-Based Forecast Bust Detection (MoES / NCMRWF)
+- **Ministry of Earth Sciences (MoES) & NCMRWF Smart Automation Initiative**:
+  - Developed for the National Centre for Medium Range Weather Forecasting (NCMRWF) to detect regions and lead times where Numerical Weather Prediction (NWP) models (NCUM, ECMWF-IFS, NCEP-GFS) show large forecast errors ("Forecast Busts").
+- **Day 1 to Day 10 Lead Time Scrubber (24h to 240h)**:
+  - Interactive horizon slider tracking the non-linear decay of model confidence and the escalation of bust probability across medium-range windows.
+- **6 Critical Indian Synoptic Systems**:
+  - 🌀 *Very Severe Cyclonic Storm (Rapid Intensification & Landfall Target Shifts)*
+  - 🌧️ *Monsoon Depression & Embankment Breach Runoff (Baitarani/Mahanadi)*
+  - ⛈️ *Mesoscale Heavy Rainfall & Cloudburst Event (Western Ghats & Himalayas)*
+  - ❄️ *Active Western Disturbance & Himalayan Blizzard*
+  - ☀️ *Severe Heat Wave & Max 2m Temperature Spikes*
+  - 🔄 *Monsoon Break to Active Phase Transition*
+- **Region-Wise Forecast Confidence & Bust Probability Matrix**:
+  - Evaluates Northwest India, Western Himalayas, Central India, West Coast/Ghats, East & Odisha Basin, Southern Peninsula, and the Bay of Bengal.
+- **Error-Prone Area Detection Board**:
+  - Pinpoints specific geographical failure points where model physics break down (steep cliff orographic uplift, shallow shelf marine surge locking, Brown Ocean wet soil memory).
+- **Explainable Meteorological AI (XAI)**:
+  - Decomposes forecast busts into synoptic drivers, physical jet/wave dynamics, sub-grid parameterization sensitivities, and operational advice for duty forecasters.
+- **NWP Multi-Model Ensemble Comparison**:
+  - Side-by-side comparison of NCMRWF Unified Model (NCUM 12km), ECMWF (9km), and GFS (13km) with ensemble spread variance metrics.
+- **10-Year Historical Error Trends (Recharts Engine)**:
+  - Interactive Recharts visualization comparing past model forecast departures against actual ground outcomes over the last 10 years (2015 to 2024).
+  - Dual line/area graphs, error residual bar charts, Mean Absolute Error (MAE) statistics, and deep-dive synoptic autopsies for major historical busts (Cyclone Fani 2019, Chiplun Cloudburst 2021, Baitarani Breach 2023).
+
+### 4. 🚨 Real River Flood Telemetry & High-Alert Red Zones (CWC Data)
+- **Live CWC River Gauging Stations**: Real-time river capacity, danger marks, and breach indicators for major river stations (Baitarani at Akhuapada & Anandapur, Budhabalanga at Balasore, Subarnarekha at Rajghat, Jalaka at Mathani, Kasabati-Haldi).
+- **High-Alert Red Zone Polygons**: Interactive red zone boundaries overlaid directly on OpenStreetMap for heavily impacted districts (Bhadrak, Balasore, Kendrapara, Purba Medinipur).
+- **"Kaha Pe Kya Dikkat Hai" Ground Impact Field Log**: Precise ground-truth mapping detailing collapsed embankments, marooned populations (over 490,000 citizens), submerged highways (NH-16 & coastal bypasses), and staged NDRF/ODRAF inflatable boat teams.
+- **Pulsing Flood Beacons**: Animated pulsing markers at breached river stations with instant water level deltas against danger and all-time highest flood levels (HFL).
+
+### 4. 🌊 Storm Surge & Wave Hydrodynamics
 - **Dynamic Cross-Section Canvas**: Animated 2D water column showing wind stress pushing sea water over offshore shelves and seawalls.
 - **Environmental Sliders**: Experiment with astronomical spring/neap tides, coastal ocean depth, and barrier dune conditions.
 - **Educational Explanations**: Simple explanations of how wind piles water into a "surge mound" and why low central pressure causes the sea to rise like a straw.
 
-### 4. 🌧️ Rainfall & River Runoff Modeling
+### 5. 🌧️ Rainfall & River Runoff Modeling
 - **Watershed Hydrograph Gauges**: Real-time river capacity meters across major river basins (Brahmani-Baitarani, Mahanadi Delta, Subarnarekha).
-- **Soil Moisture Saturation**: Visual gauge of Antecedent Soil Moisture (ASM) showing how saturated ground accelerates flash flooding.
+- **Soil Moisture Saturation**: Visual gauge of Antecedent Soil Moisture (ASM) showing how 94% saturated ground accelerates flash flooding.
 - **Interactive Flood Simulator**: Simple rainfall sliders demonstrating the threshold where retention ponds overflow into streets.
 
 ### 5. 🏥 Community Lifeline Protection & Hardening
@@ -122,6 +155,9 @@ Powered by **Three.js** 3D visualization, **Leaflet** geospatial maps, **Google 
         ├── OfflineCoordinationPanel.tsx  # Offline checklists & VHF walkie-talkie
         ├── DisasterChatModal.tsx         # Friendly Gemini storm assistant modal
         ├── CustomScenarioModal.tsx       # Build-your-own cyclone scenario modal
+        ├── PresentationScriptModal.tsx   # Video presentation script & pitch prompter
+        ├── ForecastBustDetectionPanel.tsx # NCMRWF/MoES AI forecast bust detection engine
+        ├── HistoricalErrorTrends.tsx      # Recharts 10-year historical error trends
         └── Navbar.tsx                    # Header bar with storm picker & tabs
 ```
 
@@ -134,6 +170,7 @@ All backend endpoints are hosted on the local Express server and proxy securely 
 | Method | Endpoint | Description |
 | :--- | :--- | :--- |
 | `GET` | `/api/health` | Returns backend operational health and Gemini configuration status |
+| `POST` | `/api/gemini/forecast-bust-detection` | Performs AI synoptic diagnosis of NWP ensemble bust risks for Day 1-10 lead times |
 | `POST` | `/api/gemini/vulnerability-analysis` | Generates a friendly anticipatory vulnerability assessment and community timeline |
 | `POST` | `/api/gemini/generate-advisories` | Generates 6 role-specific community action guides and radio broadcast snippets |
 | `POST` | `/api/gemini/disaster-chat` | Interactive conversational companion providing reassuring storm safety guidance |

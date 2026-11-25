@@ -18,6 +18,8 @@ import AirRounded from "@mui/icons-material/AirRounded";
 import AppsRounded from "@mui/icons-material/AppsRounded";
 import CloseRounded from "@mui/icons-material/CloseRounded";
 import ChevronRightRounded from "@mui/icons-material/ChevronRightRounded";
+import OndemandVideoRounded from "@mui/icons-material/OndemandVideoRounded";
+import PsychologyRounded from "@mui/icons-material/PsychologyRounded";
 
 interface NavbarProps {
   currentCyclone: CycloneSystem;
@@ -27,6 +29,7 @@ interface NavbarProps {
   onToggleOfflineMode: () => void;
   onOpenAiAssistant: () => void;
   onOpenCustomModal: () => void;
+  onOpenVideoScriptModal?: () => void;
   onExportIAP: () => void;
   queuedRadioCount?: number;
   activeTab: string;
@@ -43,6 +46,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   onToggleOfflineMode,
   onOpenAiAssistant,
   onOpenCustomModal,
+  onOpenVideoScriptModal,
   queuedRadioCount = 0,
   activeTab,
   onSelectTab,
@@ -53,7 +57,8 @@ export const Navbar: React.FC<NavbarProps> = ({
 
   const tabs = [
     { id: "geospatial", label: "2D Map View", shortLabel: "Map", icon: <MapRounded fontSize="small" />, desc: "Satellite track, radar cone & shelters" },
-    { id: "3d-vortex", label: "3D Storm Lab", shortLabel: "3D Lab", icon: <ViewInArRounded fontSize="small" />, highlight: true, desc: "14,000-particle Rankine vortex & eye calm" },
+    { id: "3d-vortex", label: "3D Storm Lab", shortLabel: "3D Lab", icon: <ViewInArRounded fontSize="small" />, desc: "14,000-particle Rankine vortex & eye calm" },
+    { id: "bust-detection", label: "AI Bust Detect", shortLabel: "NCMRWF", icon: <PsychologyRounded fontSize="small" />, highlight: true, badge: "MoES", desc: "NCMRWF Day 1-10 NWP forecast confidence & bust risk" },
     { id: "surge", label: "Sea & Waves", shortLabel: "Waves", icon: <WavesRounded fontSize="small" />, desc: "Wave heights & coastal inundation depth" },
     { id: "rainfall", label: "Rain & Rivers", shortLabel: "Rain", icon: <WaterDropRounded fontSize="small" />, desc: "24h rainfall & flash flood basin alerts" },
     { id: "infrastructure", label: "City Helpers", shortLabel: "City", icon: <ShieldRounded fontSize="small" />, desc: "Hospitals, power grid & emergency bases" },
@@ -133,6 +138,11 @@ export const Navbar: React.FC<NavbarProps> = ({
                     {tab.icon}
                   </span>
                   <span>{tab.label}</span>
+                  {tab.badge && (
+                    <span className="text-[9px] bg-indigo-600 text-white font-extrabold px-1.5 py-0.2 rounded-full shadow-2xs">
+                      {tab.badge}
+                    </span>
+                  )}
                 </motion.button>
               );
             })}
@@ -205,6 +215,21 @@ export const Navbar: React.FC<NavbarProps> = ({
                 </span>
               )}
             </motion.button>
+
+            {/* Presentation Video Script & Pitch Prompter */}
+            {onOpenVideoScriptModal && (
+              <motion.button
+                whileHover={{ scale: 1.04 }}
+                whileTap={{ scale: 0.96 }}
+                onClick={onOpenVideoScriptModal}
+                className="p-1.5 sm:px-3 sm:py-1.5 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white rounded-xl text-xs font-black transition-all shadow-xs cursor-pointer flex items-center gap-1.5"
+                title="Open Presentation Video Script & Pitch Prompter"
+              >
+                <OndemandVideoRounded fontSize="small" />
+                <span className="hidden sm:inline">Pitch & Video Script</span>
+                <span className="bg-white/25 text-[10px] px-1.5 py-0.2 rounded-full hidden xl:inline">3-4m</span>
+              </motion.button>
+            )}
 
             {/* Friendly Guide Chat (Desktop Header Button) */}
             <motion.button
@@ -411,9 +436,9 @@ export const Navbar: React.FC<NavbarProps> = ({
                                 Active
                               </span>
                             )}
-                            {tab.highlight && !isActive && (
+                            {tab.badge && !isActive && (
                               <span className="text-[9px] bg-indigo-100 text-indigo-700 font-extrabold px-1.5 py-0.2 rounded-full border border-indigo-200">
-                                3D Lab
+                                {tab.badge}
                               </span>
                             )}
                           </div>
@@ -427,27 +452,41 @@ export const Navbar: React.FC<NavbarProps> = ({
               </div>
 
               {/* Quick Actions Footer inside Drawer */}
-              <div className="mt-4 pt-3 border-t border-slate-100 flex items-center gap-2">
-                <button
-                  onClick={() => {
-                    setIsMobileMenuOpen(false);
-                    onOpenAiAssistant();
-                  }}
-                  className="flex-1 py-2.5 px-3 rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm active:scale-95 transition-transform"
-                >
-                  <ChatBubbleOutlineRounded fontSize="small" />
-                  <span>Ask AI Assistant</span>
-                </button>
-                <button
-                  onClick={() => {
-                    setIsMobileMenuOpen(false);
-                    onOpenCustomModal();
-                  }}
-                  className="py-2.5 px-3 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-700 text-xs font-bold flex items-center justify-center gap-1 active:scale-95 transition-transform"
-                >
-                  <ScienceRounded fontSize="small" />
-                  <span>Custom Lab</span>
-                </button>
+              <div className="mt-4 pt-3 border-t border-slate-100 space-y-2">
+                {onOpenVideoScriptModal && (
+                  <button
+                    onClick={() => {
+                      setIsMobileMenuOpen(false);
+                      onOpenVideoScriptModal();
+                    }}
+                    className="w-full py-2 px-3 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 text-white text-xs font-black flex items-center justify-center gap-1.5 shadow-sm active:scale-95 transition-transform"
+                  >
+                    <OndemandVideoRounded fontSize="small" />
+                    <span>Presentation Video Script & Pitch (3-4m)</span>
+                  </button>
+                )}
+                <div className="flex items-center gap-2">
+                  <button
+                    onClick={() => {
+                      setIsMobileMenuOpen(false);
+                      onOpenAiAssistant();
+                    }}
+                    className="flex-1 py-2.5 px-3 rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm active:scale-95 transition-transform"
+                  >
+                    <ChatBubbleOutlineRounded fontSize="small" />
+                    <span>Ask AI Assistant</span>
+                  </button>
+                  <button
+                    onClick={() => {
+                      setIsMobileMenuOpen(false);
+                      onOpenCustomModal();
+                    }}
+                    className="py-2.5 px-3 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-700 text-xs font-bold flex items-center justify-center gap-1 active:scale-95 transition-transform"
+                  >
+                    <ScienceRounded fontSize="small" />
+                    <span>Custom Lab</span>
+                  </button>
+                </div>
               </div>
             </motion.div>
           </div>
