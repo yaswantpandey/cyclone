@@ -179,7 +179,10 @@ export interface OutboxRadioMessage {
   priority: "FLASH" | "IMMEDIATE" | "PRIORITY";
 }
 
+export type ExperienceMode = "family" | "forecaster";
+
 export type DashboardTab =
+  | "family-home"
   | "geospatial"
   | "3d-vortex"
   | "bust-detection"

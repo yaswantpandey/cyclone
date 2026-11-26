@@ -16,7 +16,7 @@ import {
   transmitAllQueuedMessages,
   updateSurgeParams,
 } from "../utils/cycloneState";
-import { OfflineActionTask } from "../types/cyclone";
+import { OfflineActionTask, OutboxRadioMessage } from "../types/cyclone";
 
 describe("CycloneWatch State Transition Functions", () => {
   describe("handleSelectScenario (selectScenarioState)", () => {
@@ -195,35 +195,205 @@ describe("CycloneWatch State Transition Functions", () => {
       expect(updated[0].id).toBe("task-1730000009999");
       expect(updated[0].completed).toBe(false);
     });
+
+    it("generates a default timestamp-based ID when nowMs is omitted", () => {
+      const updated = addOfflineTask([], {
+        category: "COMMS",
+        timeframe: "T-6h",
+        task: "Test siren battery backup",
+        assignedTo: "Ops Team",
+        isCrucial: true,
+      });
+
+      expect(updated[0].id).toMatch(/^task-\d+$/);
+    });
   });
 
-  describe("Additional Core State Transitions", () => {
-    it("handleToggleTask marks a task completed with timestamp and clears timestamp when unchecked", () => {
-      const target = INITIAL_OFFLINE_TASKS.find((t) => !t.completed) || INITIAL_OFFLINE_TASKS[0];
-      const baseTasks = INITIAL_OFFLINE_TASKS.map((t) =>
-        t.id === target.id ? { ...t, completed: false, completedAt: undefined } : t
-      );
-
-      const completedList = toggleOfflineTask(baseTasks, target.id, "09:45 AM");
-      const completedItem = completedList.find((t) => t.id === target.id);
-      expect(completedItem?.completed).toBe(true);
-      expect(completedItem?.completedAt).toBe("09:45 AM");
-
-      const revertedList = toggleOfflineTask(completedList, target.id, "09:50 AM");
-      const revertedItem = revertedList.find((t) => t.id === target.id);
-      expect(revertedItem?.completed).toBe(false);
-      expect(revertedItem?.completedAt).toBeUndefined();
-    });
-
-    it("handleUpdateSurgeParams merges partial surge parameter updates", () => {
+  describe("handleUpdateSurgeParams (updateSurgeParams)", () => {
+    it("merges multiple partial surge fields while preserving all unmodified fields", () => {
       const updated = updateSurgeParams(INITIAL_SURGE_METRICS, {
         astronomicalTideMeters: 2.1,
         bathymetryShelfDepthMeters: 18,
+        inlandPenetrationKm: 11.4,
       });
 
       expect(updated.astronomicalTideMeters).toBe(2.1);
       expect(updated.bathymetryShelfDepthMeters).toBe(18);
+      expect(updated.inlandPenetrationKm).toBe(11.4);
       expect(updated.peakSurgeMeters).toBe(INITIAL_SURGE_METRICS.peakSurgeMeters);
+      expect(updated.totalWaterLevelMeters).toBe(INITIAL_SURGE_METRICS.totalWaterLevelMeters);
+      expect(updated.tidalPhase).toBe(INITIAL_SURGE_METRICS.tidalPhase);
+    });
+
+    it("updates a single parameter cleanly without altering any sibling values", () => {
+      const updated = updateSurgeParams(INITIAL_SURGE_METRICS, {
+        peakSurgeMeters: 6.4,
+      });
+
+      expect(updated.peakSurgeMeters).toBe(6.4);
+      expect(updated.astronomicalTideMeters).toBe(INITIAL_SURGE_METRICS.astronomicalTideMeters);
+      expect(updated.bathymetryShelfDepthMeters).toBe(
+        INITIAL_SURGE_METRICS.bathymetryShelfDepthMeters
+      );
+    });
+
+    it("handles an empty partial update by returning a shallow clone with identical values", () => {
+      const updated = updateSurgeParams(INITIAL_SURGE_METRICS, {});
+
+      expect(updated).toEqual(INITIAL_SURGE_METRICS);
+      expect(updated).not.toBe(INITIAL_SURGE_METRICS);
+    });
+
+    it("does not mutate the original surge metrics object", () => {
+      const original = { ...INITIAL_SURGE_METRICS };
+      const snapshot = { ...original };
+
+      const updated = updateSurgeParams(original, {
+        totalWaterLevelMeters: 8.2,
+        tidalPhase: "Neap High Tide",
+      });
+
+      expect(original).toEqual(snapshot);
+      expect(updated).not.toBe(original);
+      expect(updated.tidalPhase).toBe("Neap High Tide");
+    });
+  });
+
+  describe("handleToggleTask (toggleOfflineTask)", () => {
+    it("marks an incomplete task as completed and records completedAt", () => {
+      const target = INITIAL_OFFLINE_TASKS[0];
+      const baseTasks = INITIAL_OFFLINE_TASKS.map((t) =>
+        t.id === target.id ? { ...t, completed: false, completedAt: undefined } : t
+      );
+
+      const updated = toggleOfflineTask(baseTasks, target.id, "09:45 AM");
+      const toggled = updated.find((t) => t.id === target.id);
+
+      expect(toggled?.completed).toBe(true);
+      expect(toggled?.completedAt).toBe("09:45 AM");
+    });
+
+    it("marks a completed task as incomplete and clears completedAt", () => {
+      const target = INITIAL_OFFLINE_TASKS[0];
+      const baseTasks = INITIAL_OFFLINE_TASKS.map((t) =>
+        t.id === target.id ? { ...t, completed: true, completedAt: "08:30 AM" } : t
+      );
+
+      const updated = toggleOfflineTask(baseTasks, target.id, "10:00 AM");
+      const toggled = updated.find((t) => t.id === target.id);
+
+      expect(toggled?.completed).toBe(false);
+      expect(toggled?.completedAt).toBeUndefined();
+    });
+
+    it("populates a default formatted completedAt timestamp when completedAtTime is omitted", () => {
+      const baseTasks: OfflineActionTask[] = [
+        {
+          id: "task-default-ts",
+          category: "EVACUATION",
+          timeframe: "T-12h",
+          task: "Verify shelter signage",
+          assignedTo: "Team A",
+          isCrucial: true,
+          completed: false,
+        },
+      ];
+
+      const updated = toggleOfflineTask(baseTasks, "task-default-ts");
+      expect(updated[0].completed).toBe(true);
+      expect(typeof updated[0].completedAt).toBe("string");
+      expect((updated[0].completedAt ?? "").length).toBeGreaterThan(0);
+    });
+
+    it("leaves non-matching tasks untouched and does not mutate the input array", () => {
+      const baseTasks = INITIAL_OFFLINE_TASKS.map((t) => ({ ...t }));
+      const snapshot = INITIAL_OFFLINE_TASKS.map((t) => ({ ...t }));
+      const targetId = baseTasks[0].id;
+
+      const updated = toggleOfflineTask(baseTasks, targetId, "11:15 AM");
+
+      expect(baseTasks).toEqual(snapshot);
+      expect(updated).not.toBe(baseTasks);
+      for (let i = 1; i < baseTasks.length; i++) {
+        expect(updated[i]).toEqual(baseTasks[i]);
+      }
+    });
+
+    it("returns equivalent tasks when given a non-existent task ID", () => {
+      const updated = toggleOfflineTask(INITIAL_OFFLINE_TASKS, "non-existent-task", "12:00 PM");
+      expect(updated).toEqual(INITIAL_OFFLINE_TASKS);
+    });
+  });
+
+  describe("handleTransmitAllQueued (transmitAllQueuedMessages) & handleAddOutboxMessage", () => {
+    it("transitions every QUEUED_OFFLINE message to TRANSMITTED while preserving TRANSMITTED and FAILED messages", () => {
+      const mixedMessages: OutboxRadioMessage[] = [
+        {
+          id: "msg-1",
+          timestamp: "09:00 AM",
+          recipient: "NDRF Sector A",
+          frequencyOrChannel: "VHF CH-16",
+          content: "Deploy rescue boats to Pier 2",
+          priority: "FLASH",
+          status: "QUEUED_OFFLINE",
+        },
+        {
+          id: "msg-2",
+          timestamp: "09:05 AM",
+          recipient: "District Collector",
+          frequencyOrChannel: "HF 7.05 MHz",
+          content: "Shelter occupancy reached 85%",
+          priority: "PRIORITY",
+          status: "TRANSMITTED",
+        },
+        {
+          id: "msg-3",
+          timestamp: "09:10 AM",
+          recipient: "Grid Control",
+          frequencyOrChannel: "VHF CH-12",
+          content: "33kV feeder isolated",
+          priority: "IMMEDIATE",
+          status: "FAILED",
+        },
+        {
+          id: "msg-4",
+          timestamp: "09:12 AM",
+          recipient: "Coast Guard",
+          frequencyOrChannel: "VHF CH-16",
+          content: "Fishing trawler safely docked",
+          priority: "IMMEDIATE",
+          status: "QUEUED_OFFLINE",
+        },
+      ];
+
+      const transmitted = transmitAllQueuedMessages(mixedMessages);
+
+      expect(transmitted.map((m) => m.status)).toEqual([
+        "TRANSMITTED",
+        "TRANSMITTED",
+        "FAILED",
+        "TRANSMITTED",
+      ]);
+      // Ensure original objects were not mutated
+      expect(mixedMessages[0].status).toBe("QUEUED_OFFLINE");
+      expect(mixedMessages[3].status).toBe("QUEUED_OFFLINE");
+      // Non-queued objects keep their data intact
+      expect(transmitted[1]).toBe(mixedMessages[1]);
+      expect(transmitted[2]).toBe(mixedMessages[2]);
+    });
+
+    it("handles an empty message list cleanly", () => {
+      expect(transmitAllQueuedMessages([])).toEqual([]);
+    });
+
+    it("leaves an already-transmitted queue unchanged", () => {
+      const alreadySent: OutboxRadioMessage[] = INITIAL_OUTBOX_MESSAGES.map((m) => ({
+        ...m,
+        status: "TRANSMITTED",
+      }));
+
+      const result = transmitAllQueuedMessages(alreadySent);
+      expect(result).toEqual(alreadySent);
     });
 
     it("handleAddOutboxMessage prepends a QUEUED_OFFLINE VHF message and handleTransmitAllQueued marks it TRANSMITTED", () => {
@@ -253,6 +423,20 @@ describe("CycloneWatch State Transition Functions", () => {
       const transmitted = transmitAllQueuedMessages(added);
       expect(transmitted.every((m) => m.status !== "QUEUED_OFFLINE")).toBe(true);
       expect(transmitted[0].status).toBe("TRANSMITTED");
+    });
+
+    it("handleAddOutboxMessage generates default ID and timestamp when omitted", () => {
+      const added = addOutboxMessage([], {
+        recipient: "Shelter Desk",
+        frequencyOrChannel: "VHF CH-09",
+        content: "Backup generator online.",
+        priority: "PRIORITY",
+      });
+
+      expect(added).toHaveLength(1);
+      expect(added[0].id).toMatch(/^radio-\d+$/);
+      expect(added[0].timestamp.length).toBeGreaterThan(0);
+      expect(added[0].status).toBe("QUEUED_OFFLINE");
     });
   });
 });

@@ -1,4 +1,4 @@
-import { ForecastBustScenarioData, RegionConfidenceRecord, DayLeadConfidence } from "../types/cyclone";
+import type { ForecastBustScenarioData } from "../types/cyclone";
 
 // Standard India / South Asia Meteorological Regions monitored by NCMRWF
 export const NCMRWF_REGIONS = [
